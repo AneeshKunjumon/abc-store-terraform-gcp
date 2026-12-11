@@ -1,5 +1,12 @@
+```groovy
 pipeline {
     agent any
+
+    triggers {
+        GenericTrigger(
+            token: 'abc-store-github-webhook'
+        )
+    }
 
     stages {
         stage('Checkout') {
@@ -37,8 +44,6 @@ pipeline {
             }
         }
 
-        // ADD THE NEW STAGES BELOW THIS LINE
-
         stage('Approve Terraform Apply') {
             steps {
                 input message: 'Do you want to create the GCP VM?',
@@ -56,7 +61,6 @@ pipeline {
                 }
             }
         }
-
-        // NEW STAGES END HERE
     }
 }
+```
