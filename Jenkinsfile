@@ -1,3 +1,4 @@
+// Testing automatic GitHub webhook trigger
 pipeline {
     agent any
 
