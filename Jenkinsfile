@@ -1,3 +1,4 @@
+```groovy
 pipeline {
     agent any
 
@@ -29,8 +30,14 @@ pipeline {
 
         stage('Terraform Plan') {
             steps {
-                sh 'terraform plan'
+                withCredentials([file(
+                    credentialsId: 'gcp-terraform-service-account',
+                    variable: 'GOOGLE_APPLICATION_CREDENTIALS'
+                )]) {
+                    sh 'terraform plan'
+                }
             }
         }
     }
 }
+```
