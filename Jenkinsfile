@@ -1,4 +1,3 @@
-```groovy
 pipeline {
     agent any
 
@@ -8,7 +7,12 @@ pipeline {
         )
     }
 
+    environment {
+        TF_IN_AUTOMATION = 'true'
+    }
+
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
@@ -35,32 +39,42 @@ pipeline {
 
         stage('Terraform Plan') {
             steps {
-                withCredentials([file(
-                    credentialsId: 'gcp-terraform-service-account',
-                    variable: 'GOOGLE_APPLICATION_CREDENTIALS'
-                )]) {
-                    sh 'terraform plan'
+                withCredentials([
+                    file(
+                        credentialsId: 'gcp-terraform-service-account',
+                        variable: 'GOOGLE_APPLICATION_CREDENTIALS'
+                    )
+                ]) {
+                    sh 'terraform plan -out=tfplan'
                 }
-            }
-        }
-
-        stage('Approve Terraform Apply') {
-            steps {
-                input message: 'Do you want to create the GCP VM?',
-                      ok: 'Approve'
             }
         }
 
         stage('Terraform Apply') {
             steps {
-                withCredentials([file(
-                    credentialsId: 'gcp-terraform-service-account',
-                    variable: 'GOOGLE_APPLICATION_CREDENTIALS'
-                )]) {
-                    sh 'terraform apply -auto-approve'
+                withCredentials([
+                    file(
+                        credentialsId: 'gcp-terraform-service-account',
+                        variable: 'GOOGLE_APPLICATION_CREDENTIALS'
+                    )
+                ]) {
+                    sh 'terraform apply -auto-approve tfplan'
                 }
             }
         }
     }
+
+    post {
+        success {
+            echo 'Pipeline completed successfully! GCP infrastructure is deployed.'
+        }
+
+        failure {
+            echo 'Pipeline failed. Check the Jenkins console output.'
+        }
+
+        always {
+            echo 'Terraform pipeline execution finished.'
+        }
+    }
 }
-```
